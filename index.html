@@ -86,6 +86,28 @@ main:has(.wish-stage:not([hidden])){padding:0;overflow:hidden;display:block}
 @media(max-height:600px) and (orientation:landscape){.wish-title{top:12px;font-size:clamp(23px,7.2svh,43px);letter-spacing:.06em}.wish-hint{top:max(44px,13svh);font-size:11px}#dessertSlot{top:max(80px,23svh)}}
 @media(prefers-reduced-motion:reduce){.swipe-cue svg,.wish-hint.harder{animation:none}}
 
+
+/* V5 — minimal opening and ice cream quiz */
+body:has(#intro:not([hidden])) .stars,body:has(#intro:not([hidden])) .stars:after{display:none}
+.intro h1{white-space:nowrap;font-size:clamp(36px,7.4vw,116px);line-height:1.12;letter-spacing:-.045em}
+.intro h1 .little{font-size:.39em;letter-spacing:-.025em;display:inline-block;vertical-align:baseline;font-weight:400;font-style:italic}
+.intro h1 em{font-size:1em}
+.quiz{width:min(620px,92vw);text-align:left}
+.quiz h2{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:clamp(28px,4.5vw,48px);font-weight:750;line-height:1.16;letter-spacing:-.045em;color:#f7e7cf;margin:0 0 30px}
+.quiz-options{display:grid;gap:12px}
+.quiz-option{display:flex;align-items:center;gap:17px;min-height:64px;text-align:left;border:1px solid #e9c99645;background:#211a27a8;color:#fff3e2;border-radius:12px;padding:16px 22px;font-size:clamp(17px,2vw,21px);font-weight:500;transition:background .2s,border-color .2s,transform .2s}
+.quiz-option span{color:#e7c68e;font-weight:700;min-width:25px}
+.quiz-option:hover{border-color:#e7c68e99;background:#302332}
+.quiz-option:focus-visible{outline:2px solid #e7c68e;outline-offset:4px}
+.quiz-option.wrong{border-color:#d77f85;color:#ffbdc2;animation:quizShake .36s ease-in-out}
+.quiz-option.correct{background:#e7c68e;border-color:#e7c68e;color:#20151b}
+.quiz-option.correct span{color:inherit}
+.quiz-option:disabled{cursor:default;opacity:1}
+.quiz-feedback{min-height:25px;color:#f0c5ae;font-size:15px;margin:15px 0 0;max-width:none}
+@keyframes quizShake{0%,100%{transform:translateX(0)}25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+@media(max-width:600px){.intro h1{font-size:clamp(27px,9.6vw,58px)}.quiz h2{margin-bottom:22px}.quiz-option{min-height:57px;padding:13px 16px}}
+@media(prefers-reduced-motion:reduce){.quiz-option.wrong{animation:none}}
+
 </style>
 </head>
 <body>
@@ -93,9 +115,18 @@ main:has(.wish-stage:not([hidden])){padding:0;overflow:hidden;display:block}
 <div class="step" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
 <main>
 <section class="scene intro" id="intro">
-<div class="eyebrow">26 December 2026</div>
-<h1>A little surprise<br><em>for you.</em></h1>
-<div class="actions"><button class="primary" id="begin">Open your surprise <span aria-hidden="true">↗</span></button></div>
+<h1>A <span class="little">little</span> SURPRISE<br><em>FOR YOU.</em></h1>
+<div class="actions"><button class="primary" id="begin">Open your surprise</button></div>
+</section>
+<section class="scene quiz" id="quiz" hidden>
+<h2>What's your favourite ice cream flavor 🤔</h2>
+<div class="quiz-options" role="group" aria-label="Choose your favourite ice cream flavor">
+<button type="button" class="quiz-option" data-answer="A"><span>A.</span> Cars</button>
+<button type="button" class="quiz-option" data-answer="B"><span>B.</span> Strawberry</button>
+<button type="button" class="quiz-option" data-answer="C"><span>C.</span> Cat</button>
+<button type="button" class="quiz-option" data-answer="D"><span>D.</span> Chocolate Pistachio</button>
+</div>
+<p id="quizFeedback" class="quiz-feedback" role="status" aria-live="polite"></p>
 </section>
 <section class="scene" id="wish" hidden>
 <div class="eyebrow">01 / A birthday wish</div><h2>Make a wish.</h2>
@@ -141,7 +172,7 @@ main:has(.wish-stage:not([hidden])){padding:0;overflow:hidden;display:block}
 // Replace this placeholder with the sender's own letter before publishing.
 const LETTER = 'Your letter will be placed here.';
 const $=id=>document.getElementById(id);
-const scenes=['intro','wish','blow','celebrate','giftScene','letterScene'];
+const scenes=['intro','quiz','wish','blow','celebrate','giftScene','letterScene'];
 const dots=[...document.querySelectorAll('.step span')];
 
 let scene='intro',swipes=0,ended=false,stream=null,ctx=null,frame=0,requestId=0,smokeTimer=0,windTimer=0,mode='idle',start=null;
@@ -149,7 +180,19 @@ const dessert=$('dessert'),originalParent=dessert.parentElement;
 function hint(message,harder=false){const el=$('status');if(el.textContent!==message)el.textContent=message;el.classList.toggle('harder',harder)}
 function show(id){scene=id;for(const s of scenes)$(s).hidden=s!==id;dots.forEach((d,i)=>d.classList.toggle('active',i===Math.min(scenes.indexOf(id),4)));window.scrollTo(0,0);const focus=$(id).querySelector('h1,h2');if(focus){focus.tabIndex=-1;focus.focus({preventScroll:true});}}
 function enterWish(){$('dessertSlot').append(dessert);show('blow');if(!micSupported())fallback()}
-$('begin').onclick=enterWish;
+let quizTimer=0,quizPassed=false;
+const quizOptions=[...document.querySelectorAll('.quiz-option')];
+function resetQuiz(){clearTimeout(quizTimer);quizPassed=false;for(const b of quizOptions){b.disabled=false;b.classList.remove('wrong','correct')} $('quizFeedback').textContent=''}
+function checkIceCream(answer){return answer==='D'}
+$('begin').onclick=()=>{resetQuiz();show('quiz')};
+quizOptions.forEach(b=>b.addEventListener('click',()=>{
+ if(scene!=='quiz'||quizPassed)return;
+ for(const option of quizOptions)option.classList.remove('wrong');
+ if(!checkIceCream(b.dataset.answer)){b.classList.add('wrong');$('quizFeedback').textContent='Not quite. Try again!';return}
+ quizPassed=true;b.classList.add('correct');for(const option of quizOptions)option.disabled=true;
+ $('quizFeedback').textContent='Correct!';
+ quizTimer=setTimeout(()=>{if(scene==='quiz'&&quizPassed)enterWish()},650);
+}));
 $('ready').onclick=enterWish;
 function meter(n){const v=Math.max(0,Math.min(100,n));$('progress').style.width=v+'%';$('progress').parentElement.setAttribute('aria-valuenow',Math.round(v))}
 function windAngle(degrees){const live=dessert.querySelector('.live-flame');if(live)live.style.setProperty('--wind-angle',degrees+'deg')}
@@ -160,7 +203,7 @@ function resetChallenge(next){mode=next;swipes=0;start=null;clearTimeout(windTim
 function fallback(){stopMic();resetChallenge('swipe');dessert.classList.add('swipe-mode');setMicLabel('Try microphone again');hint('Swipe across the candle twice.')}
 function idle(){stopMic();resetChallenge('idle');setMicLabel('Enable microphone');hint('Tap the mic, then blow twice.')}
 function extinguish(){if(ended||scene!=='blow')return;ended=true;mode='out';stopMic();clearTimeout(windTimer);dessert.classList.remove('wind','swipe-mode');meter(100);dessert.classList.add('is-out');$('flame').classList.add('out');$('halo').classList.add('out');$('smoke').classList.add('rise');hint('');smokeTimer=setTimeout(()=>{show('celebrate');fireworks()},1600)}
-function gust(direction){if(ended||scene!=='blow'||mode!=='swipe')return;swipes++;meter(swipes*50);clearTimeout(windTimer);dessert.classList.remove('wind');void dessert.offsetWidth;dessert.classList.add('wind');windTimer=setTimeout(()=>{dessert.classList.remove('wind');if(swipes>=2)extinguish()},450);if(swipes===1)hint('Harder! Swipe once more.',true);else hint('');}
+function gust(direction){if(ended||scene!=='blow'||mode!=='swipe')return;swipes++;meter(swipes*50);clearTimeout(windTimer);dessert.classList.remove('wind');void dessert.offsetWidth;dessert.classList.add('wind');windTimer=setTimeout(()=>{dessert.classList.remove('wind');if(swipes>=2)extinguish()},450);if(swipes===1)hint('One more swipe!',true);else hint('');}
 function candleSwipe(a,b,r){
  const ax=(a.x-r.left)/r.width,ay=(a.y-r.top)/r.height,bx=(b.x-r.left)/r.width,by=(b.y-r.top)/r.height;
  const dx=bx-ax,dy=by-ay,dist=Math.hypot(b.x-a.x,b.y-a.y);
@@ -173,10 +216,10 @@ function candleSwipe(a,b,r){
 dessert.addEventListener('pointerdown',e=>{if(scene!=='blow'||ended||mode!=='swipe'||swipes>=2||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;start={x:e.clientX,y:e.clientY,id:e.pointerId};try{dessert.setPointerCapture(e.pointerId)}catch{}});
 dessert.addEventListener('pointerup',e=>{if(start&&start.id===e.pointerId&&candleSwipe(start,{x:e.clientX,y:e.clientY},dessert.getBoundingClientRect()))gust(e.clientX-start.x);start=null});
 dessert.addEventListener('pointercancel',()=>start=null);
-// A breath must be sustained; a quiet release separates the two rounds.
+// Two equally easy breaths, separated by a brief pause.
 function createBreathChallenge(){let round=1,hold=0,release=0,waiting=false,complete=false;
- return {step(strong,quiet,dt){if(complete)return {complete:true,round,progress:100,waiting:false};if(waiting){release=quiet?release+dt:0;if(release>=320){waiting=false;hold=0}return {round,waiting,progress:50,complete:false}}
- const duration=round===1?950:1450;hold=strong?Math.min(duration,hold+dt):Math.max(0,hold-dt*2.2);
+ return {step(strong,quiet,dt){if(complete)return {complete:true,round,progress:100,waiting:false};if(waiting){release=quiet?release+dt:0;if(release>=200){waiting=false;hold=0}return {round,waiting,progress:50,complete:false}}
+ const duration=600;hold=strong?Math.min(duration,hold+dt):Math.max(0,hold-dt*1.6);
  if(hold>=duration){if(round===1){round=2;hold=0;release=0;waiting=true;return {round,waiting,progress:50,complete:false}}complete=true;return {round,waiting:false,progress:100,complete:true}}
  return {round,waiting:false,progress:(round-1)*50+hold/duration*50,complete:false}},get round(){return round},get waiting(){return waiting}}
 }
@@ -201,12 +244,12 @@ $('mic').onclick=async()=>{
  if(ctx.state!=='running'){fallback();return}
  analyser.getFloatTimeDomainData(samples);let sum=0;for(const x of samples)sum+=x*x;const rms=Math.sqrt(sum/samples.length);const dt=Math.min(60,Math.max(0,t-last));last=t;
  if(t<calibrationEnd){floor+=rms;calibrationFrames++;}else{
- const baseline=floor/Math.max(1,calibrationFrames),threshold=Math.max(.035,baseline*3.3+.012),required=challenge.round===2?threshold*1.15:threshold;analyser.getByteFrequencyData(freq);
+ const baseline=floor/Math.max(1,calibrationFrames),threshold=Math.max(.035,baseline*3.3+.012),required=threshold;analyser.getByteFrequencyData(freq);
  let low=0,high=0;for(let i=1;i<freq.length;i++){const hz=i*ctx.sampleRate/analyser.fftSize;if(hz<400)low+=freq[i];else if(hz<7000)high+=freq[i]}
- const noise=high>low*.7&&high>400,strong=rms>required&&noise,quiet=rms<Math.max(.018,threshold*.65);
+ const noise=high>low*.7&&high>400,strong=rms>required&&noise,quiet=!strong&&rms<threshold;
  const state=challenge.step(strong,quiet,dt);meter(state.progress);windAngle(strong?Math.min(48,12+30*rms/Math.max(required,.01)):0);
  if(state.complete){extinguish();return}
- if(state.round===2)hint(state.waiting?'Harder! Take a breath…':'Harder! Blow again.',true);
+ if(state.round===2)hint(state.waiting?'One more! Take a breath…':'One more! Blow again.',true);
  else hint(state.progress>7?'Keep blowing…':'Blow out the candle.');
  }frame=requestAnimationFrame(listen)}
  frame=requestAnimationFrame(listen);

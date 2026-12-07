@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#100d15">
+<title>A little surprise</title>
+<style>
+:root{color-scheme:dark;--gold:#efc98c;--ink:#100d15;--muted:#b5a9b5;--paper:#f7e8cf}*{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 70%,#342128 0%,#18131e 43%,#0b0a11 100%);color:#fff5e7;font-family:system-ui,sans-serif;overflow-x:hidden}button{font:inherit;cursor:pointer}button:focus-visible{outline:2px solid #fff;outline-offset:5px}button:disabled{opacity:.6;cursor:wait}[hidden]{display:none!important}.stars,.stars:after{position:fixed;inset:0;pointer-events:none;content:"";background-image:radial-gradient(1px 1px at 19px 36px,#ffdfad 99%,transparent),radial-gradient(1px 1px at 87px 112px,#fff8 99%,transparent),radial-gradient(1.3px 1.3px at 144px 57px,#fff9 99%,transparent);background-size:183px 159px;opacity:.45}.stars:after{transform:translate(49px,77px);background-size:231px 191px;opacity:.45}#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}main{position:relative;z-index:3;min-height:100svh;display:grid;place-items:center;padding:64px 22px 80px;text-align:center}.scene{width:min(680px,100%);animation:arrive .85s cubic-bezier(.2,.7,.2,1) both}.eyebrow{font-size:11px;letter-spacing:.27em;text-transform:uppercase;color:var(--gold);font-weight:600}h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.045em;line-height:1.06;margin:20px 0}h1{font-size:clamp(52px,11vw,100px)}h2{font-size:clamp(38px,8vw,66px)}p{line-height:1.65;color:var(--muted);margin:12px auto;max-width:460px}.intro em{color:var(--gold);font-weight:400}.orb{width:94px;height:94px;margin:0 auto 30px;border:1px solid #eac18f6b;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 90px #eac18f20,inset 0 0 38px #eac18f16;font-size:42px;color:var(--gold)}.primary,.secondary{border-radius:50px;padding:14px 26px;min-height:48px;transition:transform .2s,background .2s;border:1px solid #f5d6a0;display:inline-flex;align-items:center;justify-content:center;gap:9px}.primary{background:var(--gold);color:#22151b;font-weight:650;box-shadow:0 8px 35px #e5a76a25}.secondary{background:#fff0;color:var(--gold);border-color:#edc28c55}.primary:hover,.secondary:hover{transform:translateY(-2px)}.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:27px}.footer{position:fixed;bottom:max(19px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#c4b7c16b;letter-spacing:.23em;font-size:10px;z-index:3;pointer-events:none}.step{position:fixed;top:max(23px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:4}.step span{width:6px;height:6px;border-radius:50%;background:#cdb6a745}.step span.active{background:var(--gold);box-shadow:0 0 12px #e8ba83}.dessert{width:min(340px,90%);height:auto;display:block;margin:0 auto;overflow:visible;touch-action:none;user-select:none;cursor:grab;filter:drop-shadow(0 28px 24px #0006)}.dessert:active{cursor:grabbing}#flame{transform-origin:160px 70px;animation:flicker .6s infinite alternate ease-in-out}#flame.out{animation:none;opacity:0;transition:opacity .2s}#halo{transition:opacity .5s}#halo.out{opacity:0}#smoke{opacity:0}#smoke.rise{animation:smoke 1.6s ease-out both}.meter{width:min(210px,80%);height:4px;border-radius:8px;background:#fff2;margin:14px auto 8px;overflow:hidden}.meter div{height:100%;width:0;background:var(--gold);transition:width .15s}.status{font-size:13px;min-height:44px}.note{font-size:11px;color:#bcb1bc;max-width:420px}.gift{border:0;background:transparent;display:block;margin:30px auto 16px;width:min(280px,86%);padding:0;filter:drop-shadow(0 20px 35px #0008);transition:transform .4s}.gift:hover{transform:translateY(-8px) rotate(-2deg)}.gift svg{width:100%;height:auto}.letter{background:linear-gradient(150deg,#fff5df,#ecd9ba);color:#382a29;padding:clamp(25px,6vw,54px);border-radius:4px;box-shadow:0 24px 80px #0006;text-align:left;position:relative;margin-top:24px}.letter h2{font-size:clamp(28px,6vw,44px);color:#422c2a;margin:12px 0 28px}.letter p{color:#4d3c35;white-space:pre-wrap;margin:0;max-width:none;font:18px/1.85 Georgia,serif;overflow-wrap:anywhere}.letter .eyebrow{color:#92653e}.letter .seal{color:#a36149;text-align:right;font-size:27px;margin-top:25px}.wind{animation:sway .24s ease-in-out}@keyframes arrive{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}@keyframes flicker{from{transform:scale(.91,1.05) rotate(-4deg)}to{transform:scale(1.09,.95) rotate(5deg)}}@keyframes sway{50%{transform:rotate(2deg)}}@keyframes smoke{0%{opacity:0;transform:translateY(0)}20%{opacity:.8}100%{opacity:0;transform:translate(12px,-40px)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}#sky{display:none}}
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div><canvas id="sky" aria-hidden="true"></canvas>
+<div class="step" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+<main>
+<section class="scene intro" id="intro">
+<div class="orb" aria-hidden="true">✧</div><div class="eyebrow">26 December 2026</div>
+<h1>A little surprise<br><em>for you.</em></h1><p>For a moment, the rest of the world can wait.</p>
+<div class="actions"><button class="primary" id="begin">Open your surprise <span aria-hidden="true">↗</span></button></div>
+</section>
+<section class="scene" id="wish" hidden>
+<div class="eyebrow">01 / A birthday wish</div><h2>Make a wish.</h2>
+<svg id="dessert" class="dessert" viewBox="0 0 320 330" role="img" aria-label="A swirl of chocolate soft-serve ice cream in a red DQ cup, with one lit candle">
+<defs>
+<linearGradient id="cup" x1="0" x2="1"><stop stop-color="#7a172a"/><stop offset=".45" stop-color="#bc3344"/><stop offset="1" stop-color="#691727"/></linearGradient>
+<linearGradient id="choc" x1=".12" y1="0" x2=".84" y2="1"><stop stop-color="#b9856b"/><stop offset=".35" stop-color="#85503c"/><stop offset=".8" stop-color="#492719"/><stop offset="1" stop-color="#291913"/></linearGradient>
+<linearGradient id="light" x1="0" x2="1" y1="0" y2=".7"><stop stop-color="#fff9d0"/><stop offset=".45" stop-color="#ffc267"/><stop offset="1" stop-color="#f17b3d"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#ffcc78" stop-opacity=".45"/><stop offset="1" stop-color="#ffbb55" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="160" cy="304" rx="101" ry="13" fill="#07060b" opacity=".5"/>
+<path d="M70 208 Q74 188 102 180 Q87 160 122 148 Q106 128 143 116 Q132 99 151 90 Q168 82 163 65 Q188 79 180 103 Q208 116 198 135 Q235 151 222 171 Q254 183 250 207 Z" fill="url(#choc)" stroke="#593625" stroke-width="1.5"/>
+<path d="M103 180 Q149 198 222 171 M122 148 Q157 165 198 135 M143 116 Q163 126 180 103" fill="none" stroke="#d09a7d" stroke-opacity=".54" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M74 198 Q144 219 248 195" fill="none" stroke="#edc0a0" stroke-opacity=".32" stroke-width="5" stroke-linecap="round"/>
+<path d="M70 212 L91 286 Q160 314 229 286 L250 212 Z" fill="url(#cup)" stroke="#d2726b" stroke-opacity=".4"/>
+<ellipse cx="160" cy="211" rx="91" ry="11" fill="#f4e4d4"/><ellipse cx="160" cy="208" rx="83" ry="7" fill="#6a3e2d"/>
+<path d="M118 249 Q160 220 202 249 Q160 278 118 249Z" fill="#fdf6e8"/><text x="160" y="256" font-family="Arial,sans-serif" font-size="23" font-weight="bold" font-style="italic" text-anchor="middle" fill="#a32337">DQ</text>
+<circle id="halo" cx="160" cy="49" r="66" fill="url(#glow)"/>
+<rect x="156" y="68" width="8" height="42" rx="2" fill="#f4d8a3"/><path d="M156 81l8-6m-8 17l8-6m-8 17l8-6" stroke="#b76e55" stroke-width="2"/><path d="M160 69v-6" stroke="#312118" stroke-width="2"/>
+<g id="flame"><path d="M160 67 C140 65 151 43 162 29 C162 44 179 55 164 65Z" fill="url(#light)"/><path d="M160 64 Q152 61 161 47 Q168 60 160 64" fill="#fff8c8"/></g>
+<g id="smoke"><path d="M160 62q-14-12 0-22t0-22" fill="none" stroke="#d9cbd0" stroke-width="3" stroke-linecap="round"/></g>
+</svg>
+<p>One candle. One wish. All yours.</p>
+<div class="actions"><button class="primary" id="ready">I'm ready</button></div>
+</section>
+<section class="scene" id="blow" hidden>
+<div class="eyebrow">02 / A little magic</div><h2>Blow out the candle.</h2>
+<div id="dessertSlot"></div>
+<div class="meter" role="progressbar" aria-label="Candle progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress"></div></div>
+<p class="status" id="status" aria-live="polite">Enable your microphone and blow, or swipe across the ice cream four times.</p>
+<div class="actions"><button class="primary" id="mic">Enable microphone</button><button class="secondary" id="windBtn">Give it a little wind</button></div>
+<p class="note">Microphone audio is processed only on this device. Nothing is recorded or uploaded.</p>
+</section>
+<section class="scene" id="celebrate" hidden>
+<div class="eyebrow">03 / It's your day</div><h2 style="font-size:clamp(62px,12vw,110px);color:var(--gold)">Happy<br>Birthday!</h2><p>May the wish you just made find its way to you.</p>
+<div class="actions"><button class="primary" id="giftNext">One more thing…</button></div>
+</section>
+<section class="scene" id="giftScene" hidden>
+<div class="eyebrow">04 / Something to keep</div><h2>A little gift.</h2><p>Some things are better said in a letter.</p>
+<button class="gift" id="gift" aria-label="Open your gift and read the letter"><svg viewBox="0 0 280 200" aria-hidden="true"><defs><linearGradient id="envelope" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1d6"/><stop offset="1" stop-color="#c69b68"/></linearGradient></defs><rect x="18" y="29" width="244" height="150" rx="6" fill="url(#envelope)"/><path d="M18 179l122-96 122 96" fill="#e0bc8f" stroke="#c59c70"/><path d="M18 31l122 103L262 31" fill="#f6deb5" stroke="#cba77d" stroke-width="1.5"/><circle cx="140" cy="130" r="19" fill="#9d443e" stroke="#d48b6e" stroke-width="2"/><path d="M140 137c-20-11-6-20 0-10 6-10 20-1 0 10" fill="#f4c3a0"/></svg></button>
+<div class="eyebrow">Tap to open</div>
+</section>
+<section class="scene" id="letterScene" hidden>
+<div class="eyebrow">05 / A letter for you</div><article class="letter"><div class="eyebrow">26 December 2026</div><h2>A letter for you.</h2><p id="letterBody"></p><div class="seal" aria-hidden="true">✧</div></article>
+<div class="actions"><button class="secondary" id="replay">Experience it again</button></div>
+</section>
+</main><div class="footer">A LITTLE MOMENT • 2026</div>
+<script>
+'use strict';
+// Replace this placeholder with the sender's own letter before publishing.
+const LETTER = 'Your letter will be placed here.';
+const $=id=>document.getElementById(id);
+const scenes=['intro','wish','blow','celebrate','giftScene','letterScene'];
+const dots=[...document.querySelectorAll('.step span')];
+let scene='intro',swipes=0,ended=false,stream=null,ctx=null,frame=0,requestId=0,smokeTimer=0;
+const dessert=$('dessert'),originalParent=dessert.parentElement;
+function show(id){scene=id;for(const s of scenes)$(s).hidden=s!==id;dots.forEach((d,i)=>d.classList.toggle('active',i===Math.min(scenes.indexOf(id),4)));window.scrollTo(0,0);const focus=$(id).querySelector('h1,h2');if(focus){focus.tabIndex=-1;focus.focus({preventScroll:true});}}
+$('begin').onclick=()=>show('wish');
+$('ready').onclick=()=>{$('dessertSlot').append(dessert);show('blow')};
+function meter(n){const v=Math.max(0,Math.min(100,n));$('progress').style.width=v+'%';$('progress').parentElement.setAttribute('aria-valuenow',Math.round(v))}
+function stopMic(){requestId++;cancelAnimationFrame(frame);frame=0;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(ctx){ctx.close().catch(()=>{});ctx=null}$('mic').disabled=false}
+function extinguish(){if(ended||scene!=='blow')return;ended=true;stopMic();meter(100);$('flame').classList.add('out');$('halo').classList.add('out');$('smoke').classList.add('rise');$('status').textContent='Your wish is on its way.';smokeTimer=setTimeout(()=>{show('celebrate');fireworks()},1300)}
+function gust(){if(ended||scene!=='blow')return;swipes++;meter(swipes*25);dessert.classList.remove('wind');void dessert.offsetWidth;dessert.classList.add('wind');$('status').textContent=swipes<4?'A little more wind… ('+swipes+'/4)':'Make a wish…';if(swipes>=4)extinguish()}
+let start=null;
+dessert.addEventListener('pointerdown',e=>{if(scene!=='blow'||ended)return;start={x:e.clientX,y:e.clientY,id:e.pointerId};try{dessert.setPointerCapture(e.pointerId)}catch{}});
+dessert.addEventListener('pointerup',e=>{if(start&&start.id===e.pointerId&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>=34)gust();start=null});
+dessert.addEventListener('pointercancel',()=>start=null);
+$('windBtn').onclick=gust;
+$('mic').onclick=async()=>{
+ if(ended||scene!=='blow')return;
+ if(stream){stopMic();$('mic').textContent='Enable microphone';$('status').textContent='Microphone off. Swipe four times or turn it back on.';return}
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||!(window.AudioContext||window.webkitAudioContext)){$('status').textContent='Microphone unavailable. Swipe four times to blow out the candle.';return}
+ const id=++requestId;$('mic').disabled=true;$('status').textContent='Allow microphone access to begin.';
+ try{
+ const acquired=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+ if(id!==requestId||ended||scene!=='blow'){acquired.getTracks().forEach(t=>t.stop());return}
+ stream=acquired;ctx=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();
+ if(id!==requestId||ended||!ctx)return;
+ const analyser=ctx.createAnalyser();analyser.fftSize=1024;ctx.createMediaStreamSource(stream).connect(analyser);
+ const samples=new Float32Array(analyser.fftSize),freq=new Uint8Array(analyser.frequencyBinCount);
+ let floor=0,calibrationFrames=0,calibrationEnd=performance.now()+850,hold=0,last=performance.now();
+ $('mic').disabled=false;$('mic').textContent='Turn microphone off';$('status').textContent='Stay quiet for a moment…';
+ function listen(t){if(id!==requestId||ended||!ctx)return;analyser.getFloatTimeDomainData(samples);let sum=0;for(const x of samples)sum+=x*x;const rms=Math.sqrt(sum/samples.length);const dt=Math.min(60,Math.max(0,t-last));last=t;
+ if(t<calibrationEnd){floor+=rms;calibrationFrames++;}else{
+ const baseline=floor/Math.max(1,calibrationFrames);const threshold=Math.max(.035,baseline*3.3+.012);analyser.getByteFrequencyData(freq);
+ let low=0,high=0;for(let i=1;i<freq.length;i++){const hz=i*ctx.sampleRate/analyser.fftSize;if(hz<400)low+=freq[i];else if(hz<7000)high+=freq[i]}
+ const noise=high>low*.7&&high>400;hold=(rms>threshold&&noise)?Math.min(800,hold+dt):Math.max(0,hold-dt*1.6);
+ meter(Math.max(swipes*25,hold/6));$('status').textContent=hold>150?'Keep blowing…':'Blow steadily toward your microphone.';if(hold>=600){extinguish();return}
+ }frame=requestAnimationFrame(listen)}
+ frame=requestAnimationFrame(listen);
+ }catch(e){if(id!==requestId)return;stopMic();$('mic').textContent='Try microphone again';$('status').textContent='Microphone unavailable or permission denied. You can still swipe four times.'}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&scene==='blow'){stopMic();$('mic').textContent='Enable microphone';$('status').textContent='Microphone paused. Enable it again or swipe.'}});
+window.addEventListener('pagehide',stopMic);
+$('giftNext').onclick=()=>{stopFireworks();show('giftScene')};$('gift').onclick=()=>{$('letterBody').textContent=LETTER;show('letterScene')};
+$('replay').onclick=()=>{stopMic();stopFireworks();clearTimeout(smokeTimer);ended=false;swipes=0;start=null;meter(0);$('flame').classList.remove('out');$('halo').classList.remove('out');$('smoke').classList.remove('rise');originalParent.insertBefore(dessert,originalParent.querySelector('p'));$('mic').textContent='Enable microphone';$('status').textContent='Enable your microphone and blow, or swipe across the ice cream four times.';show('intro')};
+const canvas=$('sky'),g=canvas.getContext('2d');let particles=[],fireFrame=0,fireStart=0,lastBurst=0,lastTick=0;
+function fit(){const d=Math.min(2,devicePixelRatio||1);canvas.width=innerWidth*d;canvas.height=innerHeight*d;g.setTransform(d,0,0,d,0,0)}
+window.addEventListener('resize',fit);if(g)fit();
+function burst(){const x=innerWidth*(.12+Math.random()*.76),y=innerHeight*(.10+Math.random()*.55),color=['#f8d38f','#f3a5ae','#ffd7b3','#b9b1ff','#ffffff'][Math.floor(Math.random()*5)];for(let i=0;i<55;i++){const a=Math.random()*Math.PI*2,v=1.2+Math.random()*4.5;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,color})}}
+function fireworks(){if(!g||matchMedia('(prefers-reduced-motion: reduce)').matches)return;stopFireworks();fireStart=performance.now();lastBurst=fireStart-500;lastTick=fireStart;function tick(t){const dt=Math.min(2.5,(t-lastTick)/16.67);lastTick=t;g.clearRect(0,0,innerWidth,innerHeight);if(t-fireStart<9000&&t-lastBurst>550){burst();lastBurst=t}particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.045*dt;p.vx*=Math.pow(.985,dt);p.life-=.012*dt;g.globalAlpha=Math.max(0,p.life);g.fillStyle=p.color;g.beginPath();g.arc(p.x,p.y,1.8,0,Math.PI*2);g.fill()}g.globalAlpha=1;if(t-fireStart<9000||particles.length)fireFrame=requestAnimationFrame(tick)}fireFrame=requestAnimationFrame(tick)}
+function stopFireworks(){cancelAnimationFrame(fireFrame);particles=[];if(g)g.clearRect(0,0,innerWidth,innerHeight)}
+show('intro');
+</script>
+</body>
+</html>

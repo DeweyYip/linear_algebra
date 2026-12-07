@@ -108,6 +108,11 @@ body:has(#intro:not([hidden])) .stars,body:has(#intro:not([hidden])) .stars:afte
 @media(max-width:600px){.intro h1{font-size:clamp(27px,9.6vw,58px)}.quiz h2{margin-bottom:22px}.quiz-option{min-height:57px;padding:13px 16px}}
 @media(prefers-reduced-motion:reduce){.quiz-option.wrong{animation:none}}
 
+
+/* V6 — understated envelope and casual birthday note */
+#giftScene .gift:hover{transform:translateY(-5px)}
+#letterScene .letter{background:#f3e6d0;border-radius:8px;padding:clamp(24px,5vw,50px);margin:0;box-shadow:0 16px 55px #0004}
+#letterBody{font:500 clamp(18px,2.2vw,23px)/1.75 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#332b28;outline:none}
 </style>
 </head>
 <body>
@@ -159,18 +164,17 @@ body:has(#intro:not([hidden])) .stars,body:has(#intro:not([hidden])) .stars:afte
 </section>
 <section class="scene" id="giftScene" hidden>
 <h2>A little gift.</h2>
-<button class="gift" id="gift" aria-label="Open your gift and read the letter"><svg viewBox="0 0 280 200" aria-hidden="true"><defs><linearGradient id="envelope" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1d6"/><stop offset="1" stop-color="#c69b68"/></linearGradient></defs><rect x="18" y="29" width="244" height="150" rx="6" fill="url(#envelope)"/><path d="M18 179l122-96 122 96" fill="#e0bc8f" stroke="#c59c70"/><path d="M18 31l122 103L262 31" fill="#f6deb5" stroke="#cba77d" stroke-width="1.5"/><circle cx="140" cy="130" r="19" fill="#9d443e" stroke="#d48b6e" stroke-width="2"/><path d="M140 137c-20-11-6-20 0-10 6-10 20-1 0 10" fill="#f4c3a0"/></svg></button>
+<button class="gift" id="gift" aria-label="Open your gift and read the letter"><svg viewBox="0 0 280 200" aria-hidden="true"><defs><linearGradient id="envelope" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1d6"/><stop offset="1" stop-color="#c69b68"/></linearGradient></defs><rect x="18" y="29" width="244" height="150" rx="6" fill="url(#envelope)"/><path d="M18 179l122-96 122 96" fill="#e0bc8f" stroke="#c59c70"/><path d="M18 31l122 103L262 31" fill="#f6deb5" stroke="#cba77d" stroke-width="1.5"/><circle cx="140" cy="130" r="15" fill="#d6bd95" stroke="#a98c65" stroke-width="1.5"/><path d="M134 130h12" stroke="#94744e" stroke-width="1.5" stroke-linecap="round"/></svg></button>
 <div class="eyebrow">Tap to open</div>
 </section>
 <section class="scene" id="letterScene" hidden>
-<article class="letter"><div class="eyebrow">26 December 2026</div><h2>A letter for you.</h2><p id="letterBody"></p><div class="seal" aria-hidden="true">✧</div></article>
+<article class="letter" aria-label="Birthday message"><p id="letterBody" tabindex="-1"></p></article>
 <div class="actions"><button class="secondary" id="replay">Experience it again</button></div>
 </section>
 </main><div class="footer">A LITTLE MOMENT • 2026</div>
 <script>
 'use strict';
-// Replace this placeholder with the sender's own letter before publishing.
-const LETTER = 'Your letter will be placed here.';
+const LETTER = "Woooohoooo ! I bought this website for you. And now it's officially yours ! Do whatever you want about it, the ice will melt in 3 days 😂 ANDDDD Happy birthday to you habibi !!!! hope you live forever I guess. And 2027 is going to be your year ! love ya ~";
 const $=id=>document.getElementById(id);
 const scenes=['intro','quiz','wish','blow','celebrate','giftScene','letterScene'];
 const dots=[...document.querySelectorAll('.step span')];
@@ -257,7 +261,7 @@ $('mic').onclick=async()=>{
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&scene==='blow'&&!ended&&mode!=='swipe')idle()});
 window.addEventListener('pagehide',stopMic);
-$('giftNext').onclick=()=>{stopFireworks();show('giftScene')};$('gift').onclick=()=>{$('letterBody').textContent=LETTER;show('letterScene')};
+$('giftNext').onclick=()=>{stopFireworks();show('giftScene')};$('gift').onclick=()=>{$('letterBody').textContent=LETTER;show('letterScene');$('letterBody').focus({preventScroll:true})};
 $('replay').onclick=()=>{stopMic();stopFireworks();clearTimeout(smokeTimer);ended=false;resetChallenge('idle');dessert.classList.remove('is-out');$('flame').classList.remove('out');$('halo').classList.remove('out');$('smoke').classList.remove('rise');originalParent.insertBefore(dessert,originalParent.querySelector('p'));setMicLabel('Enable microphone');hint('Tap the mic, then blow twice.');show('intro')};
 const canvas=$('sky'),g=canvas.getContext('2d');let particles=[],fireFrame=0,fireStart=0,lastBurst=0,lastTick=0;
 function fit(){const d=Math.min(2,devicePixelRatio||1);canvas.width=innerWidth*d;canvas.height=innerHeight*d;g.setTransform(d,0,0,d,0,0)}

@@ -113,6 +113,24 @@ body:has(#intro:not([hidden])) .stars,body:has(#intro:not([hidden])) .stars:afte
 #giftScene .gift:hover{transform:translateY(-5px)}
 #letterScene .letter{background:#f3e6d0;border-radius:8px;padding:clamp(24px,5vw,50px);margin:0;box-shadow:0 16px 55px #0004}
 #letterBody{font:500 clamp(18px,2.2vw,23px)/1.75 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#332b28;outline:none}
+
+/* V7 — unified bold, modern sans-serif typography across every page */
+body,button,input,select,textarea,h1,h2,h3,p,.eyebrow,.intro h1 .little,.intro h1 em,.wish-title,.wish-hint,.quiz-option,.quiz-feedback,.letter p,#letterBody{
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important;
+  font-style:normal!important;
+}
+h1,h2,h3,.intro h1,.intro h1 .little,.intro h1 em,.wish-title,.quiz h2{
+  font-weight:850!important;
+}
+body,button,p,.eyebrow,.quiz-option,.quiz-feedback,.wish-hint,.letter p,#letterBody{
+  font-weight:700!important;
+}
+.intro h1{letter-spacing:-.052em;line-height:1.12}
+.intro h1 .little{font-size:.39em;letter-spacing:-.03em}
+.intro h1 em{color:var(--gold)}
+#letterBody{font-size:clamp(18px,2.2vw,23px);line-height:1.75}
+@media(max-width:600px){.intro h1{font-size:clamp(27px,9.3vw,58px)}}
+
 </style>
 </head>
 <body>

@@ -51,7 +51,6 @@ main:has(.wish-stage:not([hidden])){padding:0;overflow:hidden;display:block}
 .wish-controls .secondary span{display:none}
 .wish-controls .secondary::before{content:"";width:21px;height:21px;display:block;background:currentColor;mask-position:center;mask-repeat:no-repeat;mask-size:contain;-webkit-mask-position:center;-webkit-mask-repeat:no-repeat;-webkit-mask-size:contain}
 #mic::before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='13' rx='3'/%3E%3Cpath d='M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8'/%3E%3C/svg%3E");-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='13' rx='3'/%3E%3Cpath d='M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8'/%3E%3C/svg%3E")}
-#windBtn::before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h11a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M4 16h9a3 3 0 1 1-3 3'/%3E%3C/svg%3E");-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h11a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M4 16h9a3 3 0 1 1-3 3'/%3E%3C/svg%3E")}
 #mic[aria-pressed="true"]{background:#e7c68e;color:#20151b;border-color:#e7c68e}
 .wish-controls .meter{position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%);width:64px;height:2px;margin:0;background:transparent}
 .wish-controls .status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0;min-height:0}
@@ -67,6 +66,25 @@ main:has(.wish-stage:not([hidden])){padding:0;overflow:hidden;display:block}
 #dessertSlot{top:max(67px,18svh);width:min(54vw,90svh)}
 .wish-controls{left:auto;right:16px;transform:none;bottom:12px}
 }
+
+
+/* V4 — wider headline and a two-breath challenge */
+.wish-title{top:max(23px,4.5svh,env(safe-area-inset-top));font-size:clamp(36px,5.5vw,94px);letter-spacing:.085em;font-weight:850}
+.wish-hint{position:absolute;z-index:4;top:max(105px,14.7svh);left:50%;transform:translateX(-50%);width:92%;max-width:none;margin:0;color:#e6cdb0;font-size:clamp(12px,1.15vw,17px);font-weight:500;letter-spacing:.055em;line-height:1.4;text-shadow:0 2px 12px #0d0b14;pointer-events:none}
+.wish-hint.harder{color:#ffce85;font-weight:700;letter-spacing:.09em;animation:hintIn .42s ease-out both}
+@keyframes hintIn{from{opacity:0;transform:translate(-50%,5px)}to{opacity:1;transform:translate(-50%,0)}}
+#dessertSlot{top:max(145px,20svh)}
+.wish-controls .meter{width:72px;background:#e7c68e22}
+.swipe-cue{display:none;position:absolute;z-index:5;left:52.4%;top:11%;width:34%;transform:translate(-50%,-50%);color:#f7dfb4;filter:drop-shadow(0 1px 5px #000);opacity:.9}
+.swipe-cue svg{display:block;width:100%;height:auto;animation:swipeGuide 1.25s ease-in-out infinite}
+.photo-dessert.swipe-mode:not(.is-out) .swipe-cue{display:block}
+.photo-dessert.swipe-mode{cursor:ew-resize}
+@keyframes swipeGuide{0%,100%{transform:translateX(-9%);opacity:.48}50%{transform:translateX(9%);opacity:1}}
+.photo-dessert.wind .live-flame{animation:gustFlame .45s ease-out}
+.photo-dessert.is-out.wind .live-flame{animation:none;opacity:0}
+@media(max-width:600px) and (orientation:portrait){.wish-title{top:max(28px,6svh,env(safe-area-inset-top));font-size:clamp(28px,8.2vw,49px);letter-spacing:.055em}.wish-hint{top:max(85px,14.5svh);font-size:13px}#dessertSlot{top:max(145px,25svh)}}
+@media(max-height:600px) and (orientation:landscape){.wish-title{top:12px;font-size:clamp(23px,7.2svh,43px);letter-spacing:.06em}.wish-hint{top:max(44px,13svh);font-size:11px}#dessertSlot{top:max(80px,23svh)}}
+@media(prefers-reduced-motion:reduce){.swipe-cue svg,.wish-hint.harder{animation:none}}
 
 </style>
 </head>
@@ -99,11 +117,11 @@ main:has(.wish-stage:not([hidden])){padding:0;overflow:hidden;display:block}
 <rect x="156" y="68" width="8" height="42" rx="2" fill="#f4d8a3"/><path d="M156 81l8-6m-8 17l8-6m-8 17l8-6" stroke="#b76e55" stroke-width="2"/><path d="M160 69v-6" stroke="#312118" stroke-width="2"/>
 <g id="flame"><path d="M160 67 C140 65 151 43 162 29 C162 44 179 55 164 65Z" fill="url(#light)"/><path d="M160 64 Q152 61 161 47 Q168 60 160 64" fill="#fff8c8"/></g>
 <g id="smoke"><path d="M160 62q-14-12 0-22t0-22" fill="none" stroke="#d9cbd0" stroke-width="3" stroke-linecap="round"/></g>
-</svg><div class="photo-layer"><img id="dessertPhoto" src="./dessert.webp" alt="" draggable="false" onload="this.closest('#dessert').classList.add('photo-ready')"><div class="flame-glow" aria-hidden="true"></div><div class="live-flame" aria-hidden="true"><i></i></div><svg class="live-smoke" viewBox="0 0 80 120" aria-hidden="true"><path d="M39 115C16 92 61 82 35 59S61 25 40 4" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M42 115C64 96 30 87 52 63" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></div></div>
+</svg><div class="photo-layer"><img id="dessertPhoto" src="./dessert.webp" alt="" draggable="false" onload="this.closest('#dessert').classList.add('photo-ready')"><div class="swipe-cue" aria-hidden="true"><svg viewBox="0 0 90 30" fill="none"><path d="M7 15h76M7 15l10-10M7 15l10 10m66-10L73 5m10 10L73 25" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="flame-glow" aria-hidden="true"></div><div class="live-flame" aria-hidden="true"><i></i></div><svg class="live-smoke" viewBox="0 0 80 120" aria-hidden="true"><path d="M39 115C16 92 61 82 35 59S61 25 40 4" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M42 115C64 96 30 87 52 63" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></div></div>
 <p>One candle. One wish. All yours.</p>
 <div class="actions"><button class="primary" id="ready">I'm ready</button></div>
 </section>
-<section class="scene wish-stage" id="blow" hidden><h2 class="wish-title">MAKE A WISH</h2><div id="dessertSlot"></div><div class="wish-controls"><div class="meter" role="progressbar" aria-label="Candle progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress"></div></div><div class="actions"><button class="secondary" id="mic" aria-pressed="false" title="Enable microphone to blow out the candle">Enable microphone</button><button class="secondary" id="windBtn" title="Tap or swipe four times to blow out the candle" aria-label="Send a gust of wind">Wind <span aria-hidden="true">↝</span></button></div><p class="status" id="status" aria-live="polite">Blow or swipe 4 times.</p><p class="sr-only">Microphone audio is processed only on this device. Nothing is recorded or uploaded.</p></div></section>
+<section class="scene wish-stage" id="blow" hidden><h2 class="wish-title">MAKE A WISH</h2><p class="wish-hint" id="status" role="status" aria-live="polite">Tap the mic, then blow twice.</p><div id="dessertSlot"></div><div class="wish-controls"><div class="meter" role="progressbar" aria-label="Candle progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress"></div></div><div class="actions"><button class="secondary" id="mic" aria-pressed="false" title="Enable microphone to blow out the candle">Enable microphone</button></div><p class="sr-only">Microphone audio is processed only on this device. Nothing is recorded or uploaded.</p></div></section>
 <section class="scene" id="celebrate" hidden>
 <h2 style="font-size:clamp(62px,12vw,110px);color:var(--gold)">Happy<br>Birthday!</h2>
 <div class="actions"><button class="primary" id="giftNext">One more thing…</button></div>
@@ -125,49 +143,79 @@ const LETTER = 'Your letter will be placed here.';
 const $=id=>document.getElementById(id);
 const scenes=['intro','wish','blow','celebrate','giftScene','letterScene'];
 const dots=[...document.querySelectorAll('.step span')];
-let scene='intro',swipes=0,ended=false,stream=null,ctx=null,frame=0,requestId=0,smokeTimer=0;
+
+let scene='intro',swipes=0,ended=false,stream=null,ctx=null,frame=0,requestId=0,smokeTimer=0,windTimer=0,mode='idle',start=null;
 const dessert=$('dessert'),originalParent=dessert.parentElement;
+function hint(message,harder=false){const el=$('status');if(el.textContent!==message)el.textContent=message;el.classList.toggle('harder',harder)}
 function show(id){scene=id;for(const s of scenes)$(s).hidden=s!==id;dots.forEach((d,i)=>d.classList.toggle('active',i===Math.min(scenes.indexOf(id),4)));window.scrollTo(0,0);const focus=$(id).querySelector('h1,h2');if(focus){focus.tabIndex=-1;focus.focus({preventScroll:true});}}
-$('begin').onclick=()=>{$('dessertSlot').append(dessert);show('blow')};
-$('ready').onclick=()=>{$('dessertSlot').append(dessert);show('blow')};
-function meter(n){const live=dessert.querySelector('.live-flame');if(live)live.style.setProperty('--wind-angle',Math.min(36,n*.36)+'deg');const v=Math.max(0,Math.min(100,n));$('progress').style.width=v+'%';$('progress').parentElement.setAttribute('aria-valuenow',Math.round(v))}
+function enterWish(){$('dessertSlot').append(dessert);show('blow');if(!micSupported())fallback()}
+$('begin').onclick=enterWish;
+$('ready').onclick=enterWish;
+function meter(n){const v=Math.max(0,Math.min(100,n));$('progress').style.width=v+'%';$('progress').parentElement.setAttribute('aria-valuenow',Math.round(v))}
+function windAngle(degrees){const live=dessert.querySelector('.live-flame');if(live)live.style.setProperty('--wind-angle',degrees+'deg')}
 function setMicLabel(label){const b=$('mic');b.textContent=label;b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(label==='Turn microphone off'))}
-function stopMic(){$('mic').setAttribute('aria-pressed','false');requestId++;cancelAnimationFrame(frame);frame=0;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(ctx){ctx.close().catch(()=>{});ctx=null}$('mic').disabled=false}
-function extinguish(){if(ended||scene!=='blow')return;ended=true;stopMic();meter(100);dessert.classList.add('is-out');$('flame').classList.add('out');$('halo').classList.add('out');$('smoke').classList.add('rise');$('status').textContent='';smokeTimer=setTimeout(()=>{show('celebrate');fireworks()},1600)}
-function gust(){if(ended||scene!=='blow')return;swipes++;meter(swipes*25);dessert.classList.remove('wind');void dessert.offsetWidth;dessert.classList.add('wind');$('status').textContent=swipes<4?swipes+'/4':'';if(swipes>=4)extinguish()}
-let start=null;
-dessert.addEventListener('pointerdown',e=>{if(scene!=='blow'||ended)return;start={x:e.clientX,y:e.clientY,id:e.pointerId};try{dessert.setPointerCapture(e.pointerId)}catch{}});
-dessert.addEventListener('pointerup',e=>{if(start&&start.id===e.pointerId&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>=34)gust();start=null});
+function stopMic(){$('mic').setAttribute('aria-pressed','false');requestId++;cancelAnimationFrame(frame);frame=0;if(stream){const old=stream;stream=null;old.getTracks().forEach(t=>t.stop())}if(ctx){const old=ctx;ctx=null;old.close().catch(()=>{})}$('mic').disabled=false;windAngle(0)}
+function micSupported(){return !!(window.isSecureContext&&navigator.mediaDevices?.getUserMedia&&(window.AudioContext||window.webkitAudioContext))}
+function resetChallenge(next){mode=next;swipes=0;start=null;clearTimeout(windTimer);dessert.classList.remove('wind','swipe-mode');meter(0);windAngle(0)}
+function fallback(){stopMic();resetChallenge('swipe');dessert.classList.add('swipe-mode');setMicLabel('Try microphone again');hint('Swipe across the candle twice.')}
+function idle(){stopMic();resetChallenge('idle');setMicLabel('Enable microphone');hint('Tap the mic, then blow twice.')}
+function extinguish(){if(ended||scene!=='blow')return;ended=true;mode='out';stopMic();clearTimeout(windTimer);dessert.classList.remove('wind','swipe-mode');meter(100);dessert.classList.add('is-out');$('flame').classList.add('out');$('halo').classList.add('out');$('smoke').classList.add('rise');hint('');smokeTimer=setTimeout(()=>{show('celebrate');fireworks()},1600)}
+function gust(direction){if(ended||scene!=='blow'||mode!=='swipe')return;swipes++;meter(swipes*50);clearTimeout(windTimer);dessert.classList.remove('wind');void dessert.offsetWidth;dessert.classList.add('wind');windTimer=setTimeout(()=>{dessert.classList.remove('wind');if(swipes>=2)extinguish()},450);if(swipes===1)hint('Harder! Swipe once more.',true);else hint('');}
+function candleSwipe(a,b,r){
+ const ax=(a.x-r.left)/r.width,ay=(a.y-r.top)/r.height,bx=(b.x-r.left)/r.width,by=(b.y-r.top)/r.height;
+ const dx=bx-ax,dy=by-ay,dist=Math.hypot(b.x-a.x,b.y-a.y);
+ if(dist<Math.max(25,Math.min(55,r.width*.095)))return false;
+ const horizontal=Math.abs(b.x-a.x)>=Math.abs(b.y-a.y)*.45;
+ const t=horizontal&&Math.abs(dx)>.001?Math.max(0,Math.min(1,(.524-ax)/dx)):Math.abs(dy)>.001?Math.max(0,Math.min(1,(.16-ay)/dy)):0;
+ const x=ax+dx*t,y=ay+dy*t;
+ return Math.abs(x-.524)<=.21&&y>=-.015&&y<=.32;
+}
+dessert.addEventListener('pointerdown',e=>{if(scene!=='blow'||ended||mode!=='swipe'||swipes>=2||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;start={x:e.clientX,y:e.clientY,id:e.pointerId};try{dessert.setPointerCapture(e.pointerId)}catch{}});
+dessert.addEventListener('pointerup',e=>{if(start&&start.id===e.pointerId&&candleSwipe(start,{x:e.clientX,y:e.clientY},dessert.getBoundingClientRect()))gust(e.clientX-start.x);start=null});
 dessert.addEventListener('pointercancel',()=>start=null);
-$('windBtn').onclick=gust;
+// A breath must be sustained; a quiet release separates the two rounds.
+function createBreathChallenge(){let round=1,hold=0,release=0,waiting=false,complete=false;
+ return {step(strong,quiet,dt){if(complete)return {complete:true,round,progress:100,waiting:false};if(waiting){release=quiet?release+dt:0;if(release>=320){waiting=false;hold=0}return {round,waiting,progress:50,complete:false}}
+ const duration=round===1?950:1450;hold=strong?Math.min(duration,hold+dt):Math.max(0,hold-dt*2.2);
+ if(hold>=duration){if(round===1){round=2;hold=0;release=0;waiting=true;return {round,waiting,progress:50,complete:false}}complete=true;return {round,waiting:false,progress:100,complete:true}}
+ return {round,waiting:false,progress:(round-1)*50+hold/duration*50,complete:false}},get round(){return round},get waiting(){return waiting}}
+}
 $('mic').onclick=async()=>{
  if(ended||scene!=='blow')return;
- if(stream){stopMic();setMicLabel('Enable microphone');$('status').textContent='Blow or swipe 4 times.';return}
- if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||!(window.AudioContext||window.webkitAudioContext)){$('status').textContent='Swipe 4 times instead.';return}
- const id=++requestId;$('mic').disabled=true;$('status').textContent='Allow microphone access. Audio stays on this device.';
+ if(stream){idle();return}
+ if(!micSupported()){fallback();return}
+ resetChallenge('requesting');const id=++requestId;$('mic').disabled=true;hint('Allow microphone access.');
  try{
  const acquired=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
  if(id!==requestId||ended||scene!=='blow'){acquired.getTracks().forEach(t=>t.stop());return}
  stream=acquired;ctx=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();
  if(id!==requestId||ended||!ctx)return;
+ if(ctx.state!=='running')throw Error('Audio input unavailable');
+ for(const track of acquired.getAudioTracks())track.addEventListener('ended',()=>{if(id===requestId&&!ended&&scene==='blow')fallback()},{once:true});
  const analyser=ctx.createAnalyser();analyser.fftSize=1024;ctx.createMediaStreamSource(stream).connect(analyser);
  const samples=new Float32Array(analyser.fftSize),freq=new Uint8Array(analyser.frequencyBinCount);
- let floor=0,calibrationFrames=0,calibrationEnd=performance.now()+850,hold=0,last=performance.now();
- $('mic').disabled=false;setMicLabel('Turn microphone off');$('status').textContent='One moment…';
- function listen(t){if(id!==requestId||ended||!ctx)return;analyser.getFloatTimeDomainData(samples);let sum=0;for(const x of samples)sum+=x*x;const rms=Math.sqrt(sum/samples.length);const dt=Math.min(60,Math.max(0,t-last));last=t;
+ const challenge=createBreathChallenge();let floor=0,calibrationFrames=0,calibrationEnd=performance.now()+1000,last=performance.now();
+ mode='mic';$('mic').disabled=false;setMicLabel('Turn microphone off');hint('Get ready…');
+ function listen(t){
+ if(id!==requestId||ended||!ctx)return;
+ if(ctx.state!=='running'){fallback();return}
+ analyser.getFloatTimeDomainData(samples);let sum=0;for(const x of samples)sum+=x*x;const rms=Math.sqrt(sum/samples.length);const dt=Math.min(60,Math.max(0,t-last));last=t;
  if(t<calibrationEnd){floor+=rms;calibrationFrames++;}else{
- const baseline=floor/Math.max(1,calibrationFrames);const threshold=Math.max(.035,baseline*3.3+.012);analyser.getByteFrequencyData(freq);
+ const baseline=floor/Math.max(1,calibrationFrames),threshold=Math.max(.035,baseline*3.3+.012),required=challenge.round===2?threshold*1.15:threshold;analyser.getByteFrequencyData(freq);
  let low=0,high=0;for(let i=1;i<freq.length;i++){const hz=i*ctx.sampleRate/analyser.fftSize;if(hz<400)low+=freq[i];else if(hz<7000)high+=freq[i]}
- const noise=high>low*.7&&high>400;hold=(rms>threshold&&noise)?Math.min(800,hold+dt):Math.max(0,hold-dt*1.6);
- meter(Math.max(swipes*25,hold/6));$('status').textContent=hold>150?'Keep blowing…':'Blow gently.';if(hold>=600){extinguish();return}
+ const noise=high>low*.7&&high>400,strong=rms>required&&noise,quiet=rms<Math.max(.018,threshold*.65);
+ const state=challenge.step(strong,quiet,dt);meter(state.progress);windAngle(strong?Math.min(48,12+30*rms/Math.max(required,.01)):0);
+ if(state.complete){extinguish();return}
+ if(state.round===2)hint(state.waiting?'Harder! Take a breath…':'Harder! Blow again.',true);
+ else hint(state.progress>7?'Keep blowing…':'Blow out the candle.');
  }frame=requestAnimationFrame(listen)}
  frame=requestAnimationFrame(listen);
- }catch(e){if(id!==requestId)return;stopMic();setMicLabel('Try microphone again');$('status').textContent='Swipe 4 times instead.'}
+ }catch(e){if(id!==requestId)return;fallback()}
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&scene==='blow'){stopMic();setMicLabel('Enable microphone');$('status').textContent='Microphone paused.'}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&scene==='blow'&&!ended&&mode!=='swipe')idle()});
 window.addEventListener('pagehide',stopMic);
 $('giftNext').onclick=()=>{stopFireworks();show('giftScene')};$('gift').onclick=()=>{$('letterBody').textContent=LETTER;show('letterScene')};
-$('replay').onclick=()=>{stopMic();stopFireworks();clearTimeout(smokeTimer);ended=false;swipes=0;start=null;dessert.classList.remove('is-out','wind');meter(0);$('flame').classList.remove('out');$('halo').classList.remove('out');$('smoke').classList.remove('rise');originalParent.insertBefore(dessert,originalParent.querySelector('p'));setMicLabel('Enable microphone');$('status').textContent='Blow or swipe 4 times.';show('intro')};
+$('replay').onclick=()=>{stopMic();stopFireworks();clearTimeout(smokeTimer);ended=false;resetChallenge('idle');dessert.classList.remove('is-out');$('flame').classList.remove('out');$('halo').classList.remove('out');$('smoke').classList.remove('rise');originalParent.insertBefore(dessert,originalParent.querySelector('p'));setMicLabel('Enable microphone');hint('Tap the mic, then blow twice.');show('intro')};
 const canvas=$('sky'),g=canvas.getContext('2d');let particles=[],fireFrame=0,fireStart=0,lastBurst=0,lastTick=0;
 function fit(){const d=Math.min(2,devicePixelRatio||1);canvas.width=innerWidth*d;canvas.height=innerHeight*d;g.setTransform(d,0,0,d,0,0)}
 window.addEventListener('resize',fit);if(g)fit();

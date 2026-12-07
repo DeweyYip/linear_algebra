@@ -131,6 +131,8 @@ body,button,p,.eyebrow,.quiz-option,.quiz-feedback,.wish-hint,.letter p,#letterB
 #letterBody{font-size:clamp(18px,2.2vw,23px);line-height:1.75}
 @media(max-width:600px){.intro h1{font-size:clamp(27px,9.3vw,58px)}}
 
+
+#letterBody a{color:inherit;font-weight:inherit;text-decoration:underline;text-underline-offset:.15em;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -192,7 +194,7 @@ body,button,p,.eyebrow,.quiz-option,.quiz-feedback,.wish-hint,.letter p,#letterB
 </main><div class="footer">A LITTLE MOMENT • 2026</div>
 <script>
 'use strict';
-const LETTER = "Woooohoooo ! I bought this website for you. And this masoodfarooqi.com is now it's officially yours !! Do whatever you want about it, the ice cream will melt in 3 days 😂 ANDDDD Happy birthday to you habibi !!!! hope you live forever I guess. And I'm so sure that 2027 is going to be your year ! lessss goooooo !!! Keep it up and love ya ~";
+const LETTER = "Woooohoooo ! I bought this website for you. And masoodfarooqi.com is now it's officially yours !! Do whatever you want about it, the ice cream will melt in 3 days 😂 ANDDDD Happy birthday to you habibi !!!! hope you live forever I guess. And I'm so sure that 2027 is going to be your year ! Keep it up and love ya ~";
 const $=id=>document.getElementById(id);
 const scenes=['intro','quiz','wish','blow','celebrate','giftScene','letterScene'];
 const dots=[...document.querySelectorAll('.step span')];
@@ -279,7 +281,7 @@ $('mic').onclick=async()=>{
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&scene==='blow'&&!ended&&mode!=='swipe')idle()});
 window.addEventListener('pagehide',stopMic);
-$('giftNext').onclick=()=>{stopFireworks();show('giftScene')};$('gift').onclick=()=>{$('letterBody').textContent=LETTER;show('letterScene');$('letterBody').focus({preventScroll:true})};
+$('giftNext').onclick=()=>{stopFireworks();show('giftScene')};$('gift').onclick=()=>{const body=$('letterBody');const domain='masoodfarooqi.com';const i=LETTER.indexOf(domain);const link=document.createElement('a');link.href='https://masoodfarooqi.com';link.textContent=domain;link.target='_blank';link.rel='noopener noreferrer';body.replaceChildren(document.createTextNode(LETTER.slice(0,i)),link,document.createTextNode(LETTER.slice(i+domain.length)));show('letterScene');$('letterBody').focus({preventScroll:true})};
 $('replay').onclick=()=>{stopMic();stopFireworks();clearTimeout(smokeTimer);ended=false;resetChallenge('idle');dessert.classList.remove('is-out');$('flame').classList.remove('out');$('halo').classList.remove('out');$('smoke').classList.remove('rise');originalParent.insertBefore(dessert,originalParent.querySelector('p'));setMicLabel('Enable microphone');hint('Tap the mic, then blow twice.');show('intro')};
 const canvas=$('sky'),g=canvas.getContext('2d');let particles=[],fireFrame=0,fireStart=0,lastBurst=0,lastTick=0;
 function fit(){const d=Math.min(2,devicePixelRatio||1);canvas.width=innerWidth*d;canvas.height=innerHeight*d;g.setTransform(d,0,0,d,0,0)}

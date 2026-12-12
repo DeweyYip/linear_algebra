@@ -186,7 +186,7 @@ body,button,p,.eyebrow,.quiz-option,.quiz-feedback,.wish-hint,.letter p,#letterB
 <p>One candle. One wish. All yours.</p>
 <div class="actions"><button class="primary" id="ready">I'm ready</button></div>
 </section>
-<section class="scene wish-stage" id="blow" hidden><h2 class="wish-title">MAKE A WISH</h2><p class="wish-hint" id="status" role="status" aria-live="polite">Tap the mic, then blow twice.</p><div id="dessertSlot"></div><div class="wish-controls"><div class="meter" role="progressbar" aria-label="Candle progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress"></div></div><div class="actions"><button class="secondary" id="mic" aria-pressed="false" title="Enable microphone to blow out the candle">Enable microphone</button></div><p class="sr-only">Microphone audio is processed only on this device. Nothing is recorded or uploaded.</p></div></section>
+<section class="scene wish-stage" id="blow" hidden><h2 class="wish-title">MAKE A WISH</h2><p class="wish-hint" id="status" role="status" aria-live="polite">Tap the mic, then blow three times.</p><div id="dessertSlot"></div><div class="wish-controls"><div class="meter" role="progressbar" aria-label="Candle progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress"></div></div><div class="actions"><button class="secondary" id="mic" aria-pressed="false" title="Enable microphone to blow out the candle">Enable microphone</button></div><p class="sr-only">Microphone audio is processed only on this device. Nothing is recorded or uploaded.</p></div></section>
 <section class="scene" id="celebrate" hidden>
 <h2 style="font-size:clamp(62px,12vw,110px);color:var(--gold)">Happy<br>Birthday!</h2>
 <div class="actions"><button class="primary" id="giftNext">One more thing…</button></div>
@@ -204,6 +204,7 @@ body,button,p,.eyebrow,.quiz-option,.quiz-feedback,.wish-hint,.letter p,#letterB
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+const candleActions=3;
 const scenes=['intro','quiz','wish','blow','celebrate','giftScene','letterScene'];
 const dots=[...document.querySelectorAll('.step span')];
 
@@ -272,14 +273,20 @@ function enterWish(){$('dessertSlot').append(dessert);show('blow');if(!micSuppor
 let quizTimer=0,quizPassed=false;
 const quizOptions=[...document.querySelectorAll('.quiz-option')];
 function resetQuiz(){clearTimeout(quizTimer);quizPassed=false;for(const b of quizOptions){b.disabled=false;b.classList.remove('wrong','correct')} $('quizFeedback').textContent=''}
-function checkIceCream(answer){return answer==='D'}
+const quizFeedback={
+ A:'Are you crazy?',
+ B:'kinda mid ngl.',
+ C:'omg you pervert.',
+ D:'hell yeah pistachio the goat .'
+};
 $('begin').onclick=()=>{resetQuiz();show('quiz')};
 quizOptions.forEach(b=>b.addEventListener('click',()=>{
  if(scene!=='quiz'||quizPassed)return;
  for(const option of quizOptions)option.classList.remove('wrong');
- if(!checkIceCream(b.dataset.answer)){b.classList.add('wrong');$('quizFeedback').textContent='Not quite. Try again!';return}
+ const answer=b.dataset.answer;
+ $('quizFeedback').textContent=quizFeedback[answer];
+ if(answer!=='D'){b.classList.add('wrong');return}
  quizPassed=true;b.classList.add('correct');for(const option of quizOptions)option.disabled=true;
- $('quizFeedback').textContent='You got it! Chocolate Pistachio! 🎉';
  fireworks(900);
  quizTimer=setTimeout(()=>{
   if(scene==='quiz'&&quizPassed){stopFireworks();enterWish()}
@@ -304,10 +311,24 @@ function stopMic(){
 }
 function micSupported(){return !!(window.isSecureContext&&navigator.mediaDevices?.getUserMedia&&(window.AudioContext||window.webkitAudioContext))}
 function resetChallenge(next){mode=next;swipes=0;start=null;clearTimeout(windTimer);dessert.classList.remove('wind','swipe-mode');meter(0);windAngle(0)}
-function fallback(){stopMic();resetChallenge('swipe');dessert.classList.add('swipe-mode');setMicLabel('Try microphone again');hint('Swipe across the candle twice.')}
-function idle(){stopMic();resetChallenge('idle');setMicLabel('Enable microphone');hint('Tap the mic, then blow twice.')}
+function fallback(){stopMic();resetChallenge('swipe');dessert.classList.add('swipe-mode');setMicLabel('Try microphone again');hint('Swipe across the candle three times.')}
+function idle(){stopMic();resetChallenge('idle');setMicLabel('Enable microphone');hint('Tap the mic, then blow three times.')}
 function extinguish(){if(ended||scene!=='blow')return;ended=true;mode='out';stopMic();clearTimeout(windTimer);dessert.classList.remove('wind','swipe-mode');meter(100);dessert.classList.add('is-out');$('flame').classList.add('out');$('halo').classList.add('out');$('smoke').classList.add('rise');hint('');smokeTimer=setTimeout(()=>{show('celebrate');fireworks()},1600)}
-function gust(direction){if(ended||scene!=='blow'||mode!=='swipe')return;swipes++;meter(swipes*50);clearTimeout(windTimer);dessert.classList.remove('wind');void dessert.offsetWidth;dessert.classList.add('wind');windTimer=setTimeout(()=>{dessert.classList.remove('wind');if(swipes>=2)extinguish()},450);if(swipes===1)hint('One more swipe!',true);else hint('');}
+function gust(){
+ if(ended||scene!=='blow'||mode!=='swipe')return;
+ swipes++;
+ meter(swipes/candleActions*100);
+ clearTimeout(windTimer);
+ dessert.classList.remove('wind');
+ void dessert.offsetWidth;
+ dessert.classList.add('wind');
+ windTimer=setTimeout(()=>{
+  dessert.classList.remove('wind');
+  if(swipes===candleActions)extinguish();
+ },450);
+ const remaining=candleActions-swipes;
+ hint(remaining===0?'':remaining===1?'One more swipe!':`${remaining} more swipes!`,remaining>0);
+}
 function candleSwipe(a,b,r){
  const ax=(a.x-r.left)/r.width,ay=(a.y-r.top)/r.height,bx=(b.x-r.left)/r.width,by=(b.y-r.top)/r.height;
  const dx=bx-ax,dy=by-ay,dist=Math.hypot(b.x-a.x,b.y-a.y);
@@ -317,8 +338,8 @@ function candleSwipe(a,b,r){
  const x=ax+dx*t,y=ay+dy*t;
  return Math.abs(x-.524)<=.21&&y>=-.015&&y<=.32;
 }
-dessert.addEventListener('pointerdown',e=>{if(scene!=='blow'||ended||mode!=='swipe'||swipes>=2||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;start={x:e.clientX,y:e.clientY,id:e.pointerId};try{dessert.setPointerCapture(e.pointerId)}catch{}});
-dessert.addEventListener('pointerup',e=>{if(start&&start.id===e.pointerId&&candleSwipe(start,{x:e.clientX,y:e.clientY},dessert.getBoundingClientRect()))gust(e.clientX-start.x);start=null});
+dessert.addEventListener('pointerdown',e=>{if(scene!=='blow'||ended||mode!=='swipe'||swipes>=candleActions||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;start={x:e.clientX,y:e.clientY,id:e.pointerId};try{dessert.setPointerCapture(e.pointerId)}catch{}});
+dessert.addEventListener('pointerup',e=>{if(start&&start.id===e.pointerId&&candleSwipe(start,{x:e.clientX,y:e.clientY},dessert.getBoundingClientRect()))gust();start=null});
 dessert.addEventListener('pointercancel',()=>start=null);
 function spectrumBand(spectrum,first,last){
  let power=0,logPower=0;
@@ -354,7 +375,7 @@ function createBreathDetector(analyser,sampleRate){
   // Loudness alone also responds to peaks in the music.
   const wind=low.flatness>=.43&&low.power>=mid.power*1.35;
   const hiss=spectrumBand(spectrum,midStart,hissEnd).flatness>=.44;
-  const threshold=Math.max(.012,baseline*1.8+.003);
+  const threshold=Math.max(.015,baseline*1.95+.004);
   const strong=rms>=threshold&&(wind||hiss);
   if(!strong){
    const ambient=Math.min(rms,baseline*1.6+.004);
@@ -365,7 +386,8 @@ function createBreathDetector(analyser,sampleRate){
  };
 }
 function createBreathChallenge(){
- const breathDuration=330,pauseDuration=200;
+ const breathDuration=370,pauseDuration=280;
+ const roundWeight=100/candleActions;
  let round=1,hold=0,release=0,waiting=false,complete=false;
  return {
   step(strong,quiet,dt){
@@ -373,20 +395,21 @@ function createBreathChallenge(){
    if(waiting){
     release=quiet?release+dt:0;
     waiting=release<pauseDuration;
-    return {round,waiting,progress:50,complete:false};
+    return {round,waiting,progress:(round-1)*roundWeight,complete:false};
    }
    hold=strong?Math.min(breathDuration,hold+dt):Math.max(0,hold-dt*1.35);
    if(hold<breathDuration){
-    return {round,waiting,progress:(round-1)*50+hold/breathDuration*50,complete:false};
+    return {round,waiting,progress:(round-1+hold/breathDuration)*roundWeight,complete:false};
    }
-   if(round===2){
+   if(round===candleActions){
     complete=true;
     return {round,waiting,progress:100,complete};
    }
-   round=2;
+   round++;
    hold=0;
+   release=0;
    waiting=true;
-   return {round,waiting,progress:50,complete:false};
+   return {round,waiting,progress:(round-1)*roundWeight,complete:false};
   }
  };
 }
@@ -426,8 +449,11 @@ $('mic').onclick=async()=>{
  const state=challenge.step(breath.strong,breath.quiet,dt);
  meter(state.progress);windAngle(breath.strong?12+30*breath.strength:0);
  if(state.complete){extinguish();return}
- if(state.round===2)hint(state.waiting?'One more! Take a breath…':'One more! Blow again.',true);
- else hint(state.progress>7?'Keep blowing…':'Blow gently.');
+ const remaining=candleActions-state.round+1;
+ if(state.waiting)hint('Pause, then blow again.',true);
+ else if(breath.strong)hint('Keep blowing…');
+ else if(state.round===1)hint('Blow toward the microphone.');
+ else hint(remaining===1?'One more blow!':`${remaining} more blows!`,true);
  }frame=requestAnimationFrame(listen)}
  frame=requestAnimationFrame(listen);
  }catch(e){if(id!==requestId)return;fallback()}
@@ -436,7 +462,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&scene==='b
 window.addEventListener('pagehide',stopMic);
 $('giftNext').onclick=()=>{stopFireworks();show('giftScene')};
 $('gift').onclick=()=>{show('letterScene');$('letterBody').focus({preventScroll:true})};
-$('replay').onclick=()=>{stopMic();stopFireworks();clearTimeout(smokeTimer);ended=false;resetChallenge('idle');dessert.classList.remove('is-out');$('flame').classList.remove('out');$('halo').classList.remove('out');$('smoke').classList.remove('rise');originalParent.insertBefore(dessert,originalParent.querySelector('p'));setMicLabel('Enable microphone');hint('Tap the mic, then blow twice.');show('intro')};
+$('replay').onclick=()=>{stopMic();stopFireworks();clearTimeout(smokeTimer);ended=false;resetChallenge('idle');dessert.classList.remove('is-out');$('flame').classList.remove('out');$('halo').classList.remove('out');$('smoke').classList.remove('rise');originalParent.insertBefore(dessert,originalParent.querySelector('p'));setMicLabel('Enable microphone');hint('Tap the mic, then blow three times.');show('intro')};
 const canvas=$('sky'),g=canvas.getContext('2d');let particles=[],fireFrame=0,fireStart=0,lastBurst=0,lastTick=0;
 function fit(){const d=Math.min(2,devicePixelRatio||1);canvas.width=innerWidth*d;canvas.height=innerHeight*d;g.setTransform(d,0,0,d,0,0)}
 window.addEventListener('resize',fit);if(g)fit();

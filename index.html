@@ -197,13 +197,12 @@ body,button,p,.eyebrow,.quiz-option,.quiz-feedback,.wish-hint,.letter p,#letterB
 <div class="eyebrow">Tap to open</div>
 </section>
 <section class="scene" id="letterScene" hidden>
-<article class="letter" aria-label="Birthday message"><p id="letterBody" tabindex="-1"></p></article>
+<article class="letter" aria-label="Birthday message"><p id="letterBody" tabindex="-1">Woooo hoooo ! Can't believe this day has finally come ! I bought this name <a href="https://masoodfarooqi.com/" target="_blank" rel="noopener noreferrer">masoodfarooqi.com</a> for you and it's now officially your website !! Do whatever you want about it, the ice cream will melt in 3 days 😂 ANDDDD Happy birthday to you habibi !!!! hope you live forever and I'm so sure that 2027 is going to be your year ! Keep it up and love ya ~.</p></article>
 <div class="actions"><button class="secondary" id="replay">Home page</button></div>
 </section>
 </main><div class="footer">A LITTLE MOMENT • 2026</div>
 <script>
 'use strict';
-const LETTER = "Woooohoooo ! I bought this website for you. And masoodfarooqi.com is now it's officially yours !! Do whatever you want about it, the ice cream will melt in 3 days 😂 ANDDDD Happy birthday to you habibi !!!! hope you live forever I guess. And I'm so sure that 2027 is going to be your year ! Keep it up and love ya ~";
 const $=id=>document.getElementById(id);
 const scenes=['intro','quiz','wish','blow','celebrate','giftScene','letterScene'];
 const dots=[...document.querySelectorAll('.step span')];
@@ -213,19 +212,19 @@ const dessert=$('dessert'),originalParent=dessert.parentElement;
 const birthdayMusic=$('birthdayMusic'),musicToggle=$('musicToggle');
 let musicWanted=true,musicPending=false;
 birthdayMusic.volume=.55;
-function musicUI(){const playing=!birthdayMusic.paused&&!birthdayMusic.ended;musicToggle.setAttribute('aria-pressed',String(playing));const label=scene==='blow'?'Music paused for candle challenge':playing?'Pause background music':'Play background music';musicToggle.setAttribute('aria-label',label);musicToggle.title=label;}
+function musicUI(){const playing=!birthdayMusic.paused&&!birthdayMusic.ended;musicToggle.setAttribute('aria-pressed',String(playing));const label=playing?'Pause background music':'Play background music';musicToggle.setAttribute('aria-label',label);musicToggle.title=label;}
 function syncMusic(gesture=false){
- if(!musicWanted||scene==='blow'){birthdayMusic.autoplay=false;birthdayMusic.pause();musicUI();return}
+ if(!musicWanted){birthdayMusic.autoplay=false;birthdayMusic.pause();musicUI();return}
  if((musicPending&&!gesture)||!birthdayMusic.paused||birthdayMusic.error)return;
  musicPending=true;
- try{Promise.resolve(birthdayMusic.play()).catch(()=>{}).finally(()=>{musicPending=false;if(!musicWanted||scene==='blow')birthdayMusic.pause();musicUI()})}
+ try{Promise.resolve(birthdayMusic.play()).catch(()=>{}).finally(()=>{musicPending=false;if(!musicWanted)birthdayMusic.pause();musicUI()})}
  catch{musicPending=false;musicUI()}
 }
-birthdayMusic.addEventListener('play',()=>{if(!musicWanted||scene==='blow')birthdayMusic.pause();musicUI()});
+birthdayMusic.addEventListener('play',()=>{if(!musicWanted)birthdayMusic.pause();musicUI()});
 birthdayMusic.addEventListener('pause',musicUI);
 birthdayMusic.addEventListener('error',()=>{musicToggle.title='Background music unavailable'});
 birthdayMusic.addEventListener('canplay',()=>syncMusic());
-musicToggle.addEventListener('click',()=>{if(scene==='blow')return;if(!birthdayMusic.paused){musicWanted=false;syncMusic()}else{musicWanted=true;syncMusic(true)}musicUI()});
+musicToggle.addEventListener('click',()=>{if(!birthdayMusic.paused){musicWanted=false;syncMusic()}else{musicWanted=true;syncMusic(true)}musicUI()});
 function unlockMusic(e){if(!e.target.closest?.('#musicToggle')&&musicWanted)syncMusic(true)}
 document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')unlockMusic(e)},true);
 document.addEventListener('pointerup',unlockMusic,true);
@@ -234,7 +233,18 @@ document.addEventListener('keydown',e=>{if(!e.repeat&&e.key!=='Escape')unlockMus
 window.addEventListener('pageshow',()=>syncMusic());
 
 function hint(message,harder=false){const el=$('status');if(el.textContent!==message)el.textContent=message;el.classList.toggle('harder',harder)}
-function show(id){scene=id;syncMusic();musicUI();for(const s of scenes)$(s).hidden=s!==id;dots.forEach((d,i)=>d.classList.toggle('active',i===Math.min(scenes.indexOf(id),4)));window.scrollTo(0,0);const focus=$(id).querySelector('h1,h2');if(focus){focus.tabIndex=-1;focus.focus({preventScroll:true});}}
+function show(id,moveFocus=true){
+ scene=id;syncMusic();musicUI();
+ for(const s of scenes)$(s).hidden=s!==id;
+ dots.forEach((d,i)=>d.classList.toggle('active',i===Math.min(scenes.indexOf(id),4)));
+ window.scrollTo(0,0);
+ if(!moveFocus)return;
+ const focus=id==='intro'?$('begin'):$(id).querySelector('h1,h2');
+ if(focus){
+  if(id!=='intro')focus.tabIndex=-1;
+  focus.focus({preventScroll:true});
+ }
+}
 function enterWish(){$('dessertSlot').append(dessert);show('blow');if(!micSupported())fallback()}
 let quizTimer=0,quizPassed=false;
 const quizOptions=[...document.querySelectorAll('.quiz-option')];
@@ -246,8 +256,11 @@ quizOptions.forEach(b=>b.addEventListener('click',()=>{
  for(const option of quizOptions)option.classList.remove('wrong');
  if(!checkIceCream(b.dataset.answer)){b.classList.add('wrong');$('quizFeedback').textContent='Not quite. Try again!';return}
  quizPassed=true;b.classList.add('correct');for(const option of quizOptions)option.disabled=true;
- $('quizFeedback').textContent='Correct!';
- quizTimer=setTimeout(()=>{if(scene==='quiz'&&quizPassed)enterWish()},650);
+ $('quizFeedback').textContent='You got it! Chocolate Pistachio! 🎉';
+ fireworks(900);
+ quizTimer=setTimeout(()=>{
+  if(scene==='quiz'&&quizPassed){stopFireworks();enterWish()}
+ },1800);
 }));
 $('ready').onclick=enterWish;
 function meter(n){const v=Math.max(0,Math.min(100,n));$('progress').style.width=v+'%';$('progress').parentElement.setAttribute('aria-valuenow',Math.round(v))}
@@ -285,7 +298,7 @@ $('mic').onclick=async()=>{
  if(!micSupported()){fallback();return}
  resetChallenge('requesting');const id=++requestId;$('mic').disabled=true;hint('Allow microphone access.');
  try{
- const acquired=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+ const acquired=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false},video:false});
  if(id!==requestId||ended||scene!=='blow'){acquired.getTracks().forEach(t=>t.stop());return}
  stream=acquired;ctx=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();
  if(id!==requestId||ended||!ctx)return;
@@ -316,15 +329,16 @@ $('mic').onclick=async()=>{
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&scene==='blow'&&!ended&&mode!=='swipe')idle()});
 window.addEventListener('pagehide',stopMic);
-$('giftNext').onclick=()=>{stopFireworks();show('giftScene')};$('gift').onclick=()=>{const body=$('letterBody');const domain='masoodfarooqi.com';const i=LETTER.indexOf(domain);const link=document.createElement('a');link.href='https://masoodfarooqi.com';link.textContent=domain;link.target='_blank';link.rel='noopener noreferrer';body.replaceChildren(document.createTextNode(LETTER.slice(0,i)),link,document.createTextNode(LETTER.slice(i+domain.length)));show('letterScene');$('letterBody').focus({preventScroll:true})};
+$('giftNext').onclick=()=>{stopFireworks();show('giftScene')};
+$('gift').onclick=()=>{show('letterScene');$('letterBody').focus({preventScroll:true})};
 $('replay').onclick=()=>{stopMic();stopFireworks();clearTimeout(smokeTimer);ended=false;resetChallenge('idle');dessert.classList.remove('is-out');$('flame').classList.remove('out');$('halo').classList.remove('out');$('smoke').classList.remove('rise');originalParent.insertBefore(dessert,originalParent.querySelector('p'));setMicLabel('Enable microphone');hint('Tap the mic, then blow twice.');show('intro')};
 const canvas=$('sky'),g=canvas.getContext('2d');let particles=[],fireFrame=0,fireStart=0,lastBurst=0,lastTick=0;
 function fit(){const d=Math.min(2,devicePixelRatio||1);canvas.width=innerWidth*d;canvas.height=innerHeight*d;g.setTransform(d,0,0,d,0,0)}
 window.addEventListener('resize',fit);if(g)fit();
 function burst(){const x=innerWidth*(.12+Math.random()*.76),y=innerHeight*(.10+Math.random()*.55),color=['#f8d38f','#f3a5ae','#ffd7b3','#b9b1ff','#ffffff'][Math.floor(Math.random()*5)];for(let i=0;i<55;i++){const a=Math.random()*Math.PI*2,v=1.2+Math.random()*4.5;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,color})}}
-function fireworks(){if(!g||matchMedia('(prefers-reduced-motion: reduce)').matches)return;stopFireworks();fireStart=performance.now();lastBurst=fireStart-500;lastTick=fireStart;function tick(t){const dt=Math.min(2.5,(t-lastTick)/16.67);lastTick=t;g.clearRect(0,0,innerWidth,innerHeight);if(t-fireStart<9000&&t-lastBurst>550){burst();lastBurst=t}particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.045*dt;p.vx*=Math.pow(.985,dt);p.life-=.012*dt;g.globalAlpha=Math.max(0,p.life);g.fillStyle=p.color;g.beginPath();g.arc(p.x,p.y,1.8,0,Math.PI*2);g.fill()}g.globalAlpha=1;if(t-fireStart<9000||particles.length)fireFrame=requestAnimationFrame(tick)}fireFrame=requestAnimationFrame(tick)}
+function fireworks(duration=9000){if(!g||matchMedia('(prefers-reduced-motion: reduce)').matches)return;stopFireworks();fireStart=performance.now();lastBurst=fireStart-500;lastTick=fireStart;function tick(t){const dt=Math.min(2.5,(t-lastTick)/16.67);lastTick=t;g.clearRect(0,0,innerWidth,innerHeight);if(t-fireStart<duration&&t-lastBurst>550){burst();lastBurst=t}particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.045*dt;p.vx*=Math.pow(.985,dt);p.life-=.012*dt;g.globalAlpha=Math.max(0,p.life);g.fillStyle=p.color;g.beginPath();g.arc(p.x,p.y,1.8,0,Math.PI*2);g.fill()}g.globalAlpha=1;if(t-fireStart<duration||particles.length)fireFrame=requestAnimationFrame(tick)}fireFrame=requestAnimationFrame(tick)}
 function stopFireworks(){cancelAnimationFrame(fireFrame);particles=[];if(g)g.clearRect(0,0,innerWidth,innerHeight)}
-show('intro');
+show('intro',false);
 </script>
 </body>
 </html>

@@ -204,7 +204,7 @@ body,button,p,.eyebrow,.quiz-option,.quiz-feedback,.wish-hint,.letter p,#letterB
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const candleActions=3;
+const candleActions=2;
 const scenes=['intro','quiz','wish','blow','celebrate','giftScene','letterScene'];
 const dots=[...document.querySelectorAll('.step span')];
 
@@ -374,18 +374,18 @@ function createBreathDetector(analyser,sampleRate){
   // Loudness alone also responds to peaks in the music.
   const wind=low.flatness>=.43&&low.power>=mid.power*1.35;
   const hiss=spectrumBand(spectrum,midStart,hissEnd).flatness>=.44;
-  const threshold=Math.max(.015,baseline*1.95+.004);
+  const threshold=Math.max(.012,baseline*1.75+.003);
   const strong=rms>=threshold&&(wind||hiss);
   if(!strong){
    const ambient=Math.min(rms,baseline*1.6+.004);
    const rate=1-Math.exp(-dt/(ambient>baseline?1500:4500));
    baseline+=(ambient-baseline)*rate;
   }
-  return {strong,quiet:!strong&&rms<threshold*.8,strength:Math.min(1.2,rms/threshold)};
+  return {strong,quiet:!strong,strength:Math.min(1.2,rms/threshold)};
  };
 }
 function createBreathChallenge(){
- const breathDuration=80,pauseDuration=220,maxBreathGap=95;
+ const breathDuration=45,pauseDuration=160,maxBreathGap=95;
  const roundWeight=100/candleActions;
  let round=1,hold=0,gap=0,release=0,waiting=false,complete=false;
  return {
@@ -455,7 +455,7 @@ $('mic').onclick=async()=>{
  const state=challenge.step(breath.strong,breath.quiet,dt);
  meter(state.progress);windAngle(breath.strong?12+30*breath.strength:0);
  if(state.complete){extinguish();return}
- hint(state.round>1?'Blow again!':'Give a quick blow.');
+ hint(state.round>1?'Almost there! Blow again!':'Give a quick blow.',state.round>1);
  }frame=requestAnimationFrame(listen)}
  frame=requestAnimationFrame(listen);
  }catch(e){if(id!==requestId)return;fallback()}

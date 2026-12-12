@@ -385,9 +385,9 @@ function createBreathDetector(analyser,sampleRate){
  };
 }
 function createBreathChallenge(){
- const breathDuration=80,pauseDuration=280;
+ const breathDuration=80,pauseDuration=220,maxBreathGap=95;
  const roundWeight=100/candleActions;
- let round=1,hold=0,release=0,waiting=false,complete=false;
+ let round=1,hold=0,gap=0,release=0,waiting=false,complete=false;
  return {
   step(strong,quiet,dt){
    if(complete)return {round,waiting,progress:100,complete};
@@ -396,7 +396,13 @@ function createBreathChallenge(){
     waiting=release<pauseDuration;
     return {round,waiting,progress:(round-1)*roundWeight,complete:false};
    }
-   hold=strong?Math.min(breathDuration,hold+dt):Math.max(0,hold-dt*1.35);
+   if(strong){
+    hold+=dt;
+    gap=0;
+   }else if(hold>0){
+    gap+=dt;
+    if(gap>maxBreathGap){hold=0;gap=0}
+   }
    if(hold<breathDuration){
     return {round,waiting,progress:(round-1+hold/breathDuration)*roundWeight,complete:false};
    }
@@ -406,6 +412,7 @@ function createBreathChallenge(){
    }
    round++;
    hold=0;
+   gap=0;
    release=0;
    waiting=true;
    return {round,waiting,progress:(round-1)*roundWeight,complete:false};

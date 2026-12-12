@@ -142,7 +142,7 @@ body,button,p,.eyebrow,.quiz-option,.quiz-feedback,.wish-hint,.letter p,#letterB
 </style>
 </head>
 <body>
-<audio id="birthdayMusic" src="./birthday.mp3" preload="auto" loop playsinline></audio>
+<audio id="birthdayMusic" src="./birthday.mp3" preload="auto" autoplay loop playsinline></audio>
 <button id="musicToggle" type="button" aria-label="Play background music" aria-pressed="false" title="Play background music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="5.5" cy="18" rx="3.5" ry="2.5"/><ellipse cx="17.5" cy="16" rx="3.5" ry="2.5"/><path class="muteLine" d="M3 3l18 18"/></svg></button>
 
 <div class="stars" aria-hidden="true"></div><canvas id="sky" aria-hidden="true"></canvas>
@@ -213,12 +213,25 @@ const dessert=$('dessert'),originalParent=dessert.parentElement;
 const birthdayMusic=$('birthdayMusic'),musicToggle=$('musicToggle');
 let musicWanted=true,musicPending=false;
 birthdayMusic.volume=.55;
-function musicUI(){const playing=!birthdayMusic.paused;musicToggle.setAttribute('aria-pressed',String(playing));const label=scene==='blow'?'Music paused for candle challenge':playing?'Pause background music':'Play background music';musicToggle.setAttribute('aria-label',label);musicToggle.title=label;}
-function syncMusic(){if(!musicWanted||scene==='blow'){birthdayMusic.pause();musicUI();return}if(musicPending||!birthdayMusic.paused||birthdayMusic.error)return;musicPending=true;birthdayMusic.play().catch(()=>{}).finally(()=>{musicPending=false;if(!musicWanted||scene==='blow')birthdayMusic.pause();musicUI()});}
-birthdayMusic.addEventListener('play',musicUI);birthdayMusic.addEventListener('pause',musicUI);birthdayMusic.addEventListener('error',()=>{musicToggle.hidden=true});
-musicToggle.addEventListener('click',()=>{if(scene==='blow')return;if(!birthdayMusic.paused){musicWanted=false;birthdayMusic.pause()}else{musicWanted=true;syncMusic()}musicUI()});
-document.addEventListener('click',e=>{if(!e.target.closest('#musicToggle')&&musicWanted)syncMusic()},true);
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest?.('#musicToggle')&&musicWanted)syncMusic()},true);
+function musicUI(){const playing=!birthdayMusic.paused&&!birthdayMusic.ended;musicToggle.setAttribute('aria-pressed',String(playing));const label=scene==='blow'?'Music paused for candle challenge':playing?'Pause background music':'Play background music';musicToggle.setAttribute('aria-label',label);musicToggle.title=label;}
+function syncMusic(gesture=false){
+ if(!musicWanted||scene==='blow'){birthdayMusic.autoplay=false;birthdayMusic.pause();musicUI();return}
+ if((musicPending&&!gesture)||!birthdayMusic.paused||birthdayMusic.error)return;
+ musicPending=true;
+ try{Promise.resolve(birthdayMusic.play()).catch(()=>{}).finally(()=>{musicPending=false;if(!musicWanted||scene==='blow')birthdayMusic.pause();musicUI()})}
+ catch{musicPending=false;musicUI()}
+}
+birthdayMusic.addEventListener('play',()=>{if(!musicWanted||scene==='blow')birthdayMusic.pause();musicUI()});
+birthdayMusic.addEventListener('pause',musicUI);
+birthdayMusic.addEventListener('error',()=>{musicToggle.title='Background music unavailable'});
+birthdayMusic.addEventListener('canplay',()=>syncMusic());
+musicToggle.addEventListener('click',()=>{if(scene==='blow')return;if(!birthdayMusic.paused){musicWanted=false;syncMusic()}else{musicWanted=true;syncMusic(true)}musicUI()});
+function unlockMusic(e){if(!e.target.closest?.('#musicToggle')&&musicWanted)syncMusic(true)}
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')unlockMusic(e)},true);
+document.addEventListener('pointerup',unlockMusic,true);
+document.addEventListener('click',unlockMusic,true);
+document.addEventListener('keydown',e=>{if(!e.repeat&&e.key!=='Escape')unlockMusic(e)},true);
+window.addEventListener('pageshow',()=>syncMusic());
 
 function hint(message,harder=false){const el=$('status');if(el.textContent!==message)el.textContent=message;el.classList.toggle('harder',harder)}
 function show(id){scene=id;syncMusic();musicUI();for(const s of scenes)$(s).hidden=s!==id;dots.forEach((d,i)=>d.classList.toggle('active',i===Math.min(scenes.indexOf(id),4)));window.scrollTo(0,0);const focus=$(id).querySelector('h1,h2');if(focus){focus.tabIndex=-1;focus.focus({preventScroll:true});}}
@@ -261,8 +274,8 @@ dessert.addEventListener('pointerup',e=>{if(start&&start.id===e.pointerId&&candl
 dessert.addEventListener('pointercancel',()=>start=null);
 // Two equally easy breaths, separated by a brief pause.
 function createBreathChallenge(){let round=1,hold=0,release=0,waiting=false,complete=false;
- return {step(strong,quiet,dt){if(complete)return {complete:true,round,progress:100,waiting:false};if(waiting){release=quiet?release+dt:0;if(release>=200){waiting=false;hold=0}return {round,waiting,progress:50,complete:false}}
- const duration=600;hold=strong?Math.min(duration,hold+dt):Math.max(0,hold-dt*1.6);
+ return {step(strong,quiet,dt){if(complete)return {complete:true,round,progress:100,waiting:false};if(waiting){release=quiet?release+dt:0;if(release>=120){waiting=false;hold=0}return {round,waiting,progress:50,complete:false}}
+ const duration=250;hold=strong?Math.min(duration,hold+dt):Math.max(0,hold-dt*.6);
  if(hold>=duration){if(round===1){round=2;hold=0;release=0;waiting=true;return {round,waiting,progress:50,complete:false}}complete=true;return {round,waiting:false,progress:100,complete:true}}
  return {round,waiting:false,progress:(round-1)*50+hold/duration*50,complete:false}},get round(){return round},get waiting(){return waiting}}
 }
@@ -280,20 +293,23 @@ $('mic').onclick=async()=>{
  for(const track of acquired.getAudioTracks())track.addEventListener('ended',()=>{if(id===requestId&&!ended&&scene==='blow')fallback()},{once:true});
  const analyser=ctx.createAnalyser();analyser.fftSize=1024;ctx.createMediaStreamSource(stream).connect(analyser);
  const samples=new Float32Array(analyser.fftSize),freq=new Uint8Array(analyser.frequencyBinCount);
- const challenge=createBreathChallenge();let floor=0,calibrationFrames=0,calibrationEnd=performance.now()+1000,last=performance.now();
+ const challenge=createBreathChallenge();const calibration=[];let baseline=null,calibrationEnd=performance.now()+500,last=performance.now();
  mode='mic';$('mic').disabled=false;setMicLabel('Turn microphone off');hint('Get ready…');
  function listen(t){
  if(id!==requestId||ended||!ctx)return;
  if(ctx.state!=='running'){fallback();return}
  analyser.getFloatTimeDomainData(samples);let sum=0;for(const x of samples)sum+=x*x;const rms=Math.sqrt(sum/samples.length);const dt=Math.min(60,Math.max(0,t-last));last=t;
- if(t<calibrationEnd){floor+=rms;calibrationFrames++;}else{
- const baseline=floor/Math.max(1,calibrationFrames),threshold=Math.max(.035,baseline*3.3+.012),required=threshold;analyser.getByteFrequencyData(freq);
+ if(t<calibrationEnd){calibration.push(rms);}else{
+ if(baseline===null){calibration.sort((a,b)=>a-b);baseline=calibration[Math.floor(calibration.length*.25)]??.002;}
+ const threshold=Math.max(.008,baseline*1.8+.003),required=threshold;analyser.getByteFrequencyData(freq);
  let low=0,high=0;for(let i=1;i<freq.length;i++){const hz=i*ctx.sampleRate/analyser.fftSize;if(hz<400)low+=freq[i];else if(hz<7000)high+=freq[i]}
- const noise=high>low*.7&&high>400,strong=rms>required&&noise,quiet=!strong&&rms<threshold;
+ // Soft spectral gate: accept both light broadband breath and low-frequency wind.
+ const noise=high>Math.max(80,low*.18),strong=rms>=required&&(noise||rms>=required*1.35),quiet=!strong&&rms<threshold*.85;
+ if(quiet&&rms<baseline*1.5+.002)baseline=baseline*.985+rms*.015;
  const state=challenge.step(strong,quiet,dt);meter(state.progress);windAngle(strong?Math.min(48,12+30*rms/Math.max(required,.01)):0);
  if(state.complete){extinguish();return}
  if(state.round===2)hint(state.waiting?'One more! Take a breath…':'One more! Blow again.',true);
- else hint(state.progress>7?'Keep blowing…':'Blow out the candle.');
+ else hint(state.progress>7?'Keep blowing…':'Blow gently.');
  }frame=requestAnimationFrame(listen)}
  frame=requestAnimationFrame(listen);
  }catch(e){if(id!==requestId)return;fallback()}

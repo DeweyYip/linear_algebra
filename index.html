@@ -385,7 +385,7 @@ function createBreathDetector(analyser,sampleRate){
  };
 }
 function createBreathChallenge(){
- const breathDuration=120,pauseDuration=280;
+ const breathDuration=80,pauseDuration=280;
  const roundWeight=100/candleActions;
  let round=1,hold=0,release=0,waiting=false,complete=false;
  return {
@@ -448,7 +448,7 @@ $('mic').onclick=async()=>{
  const state=challenge.step(breath.strong,breath.quiet,dt);
  meter(state.progress);windAngle(breath.strong?12+30*breath.strength:0);
  if(state.complete){extinguish();return}
- hint(state.waiting?'Take a quick breath…':'Give a quick blow.');
+ hint(state.round>1?'Blow again!':'Give a quick blow.');
  }frame=requestAnimationFrame(listen)}
  frame=requestAnimationFrame(listen);
  }catch(e){if(id!==requestId)return;fallback()}
